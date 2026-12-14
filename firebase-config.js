@@ -7,12 +7,13 @@
  */
 
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyDIwSuSeBlvTOWoEN5QR8Pzb_zPm4zkejM",
-  authDomain: "goaltracker-start.firebaseapp.com",
-  projectId: "goaltracker-start",
-  storageBucket: "goaltracker-start.firebasestorage.app",
-  messagingSenderId: "1049633451961",
-  appId: "1:1049633451961:web:bb24013ce97d7e28c9d068"
+  apiKey: "AIzaSyACo4_--UsTMLSSwXJEjHKL8SuUm174cAk",
+  authDomain: "goaltracker-sst.firebaseapp.com",
+  projectId: "goaltracker-sst",
+  storageBucket: "goaltracker-sst.firebasestorage.app",
+  messagingSenderId: "289634689649",
+  appId: "1:289634689649:web:895d2a989817eb782e31d0",
+  measurementId: "G-4D5QV0WF76"
 };
 
 // === Firebase Initialisierung ===
