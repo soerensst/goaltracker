@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // === Helpers ===
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function isFriend(otherUid) {
+      // Pair-ID = sortierte UIDs verbunden mit "_"
+      let a = request.auth.uid < otherUid ? request.auth.uid : otherUid;
+      let b = request.auth.uid < otherUid ? otherUid : request.auth.uid;
+      return exists(/databases/$(database)/documents/friendships/$(a + '_' + b))
+        && get(/databases/$(database)/documents/friendships/$(a + '_' + b)).data.status == 'accepted';
+    }
+
+    // === User-Profil ===
+    // Eigenes Profil + Profile von Freunden + jedes Profil zum Lookup auflösen
+    match /users/{uid}/profile/{doc} {
+      // Profile sind grundsätzlich für eingeloggte User lesbar (für Friend-Lookups)
+      allow read: if isSignedIn();
+      allow write: if isOwner(uid);
+    }
+
+    // === Privates User-Datenarchiv (Pläne, Sessions, Gewicht) ===
+    match /users/{uid}/data/{doc} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // === Public Stats (für Hall of Fame) — Freunde dürfen lesen ===
+    match /users/{uid}/publicStats/{catId} {
+      allow read: if isOwner(uid) || isFriend(uid);
+      allow write: if isOwner(uid);
+    }
+
+    // === Username-Reservierung ===
+    match /usernames/{username} {
+      allow read: if isSignedIn();
+      // Nur eintragen wenn nicht existiert oder mir gehört
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn()
+        && resource.data.uid == request.auth.uid;
+      allow update: if false; // niemals updaten — immer löschen + neu anlegen
+    }
+
+    // === Freundschaften ===
+    match /friendships/{pairId} {
+      // Beteiligte dürfen lesen
+      allow read: if isSignedIn() && request.auth.uid in resource.data.users;
+      // Anlegen: nur wenn ich beteiligt bin und der Status pending oder accepted ist
+      allow create: if isSignedIn()
+        && request.auth.uid in request.resource.data.users
+        && request.resource.data.users.size() == 2
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status in ['pending', 'accepted'];
+      // Updaten: nur Beteiligte und nur Status-Änderung pending → accepted
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.users
+        && request.resource.data.users == resource.data.users
+        && request.resource.data.status == 'accepted'
+        && resource.data.status == 'pending'
+        // Empfänger akzeptiert (nicht der Sender selbst)
+        && request.auth.uid != resource.data.createdBy;
+      // Löschen: jeder Beteiligte
+      allow delete: if isSignedIn() && request.auth.uid in resource.data.users;
+    }
+  }
+}

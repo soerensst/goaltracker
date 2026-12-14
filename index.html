@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Goaltracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>Goaltracker</h1>
+    </div>
+    <div class="topbar-actions">
+      <span class="streak-badge" id="streakBadge" title="Streak"></span>
+      <button class="icon-btn" id="profileBtn" title="Profil">👤</button>
+      <button class="icon-btn" id="exportBtn" title="Daten exportieren">⤓</button>
+      <button class="icon-btn" id="importBtn" title="Daten importieren">⤒</button>
+      <input type="file" id="importFile" accept="application/json" hidden />
+    </div>
+  </header>
+
+  <main id="view-root"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Heute</span>
+    </button>
+    <button class="nav-btn" data-view="body">
+      <span class="nav-icon">🧍</span>
+      <span class="nav-label">Körper</span>
+    </button>
+    <button class="nav-btn" data-view="plans">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Pläne</span>
+    </button>
+    <button class="nav-btn" data-view="hof">
+      <span class="nav-icon">🏆</span>
+      <span class="nav-label">Hall of Fame</span>
+    </button>
+    <button class="nav-btn" data-view="weight">
+      <span class="nav-icon">⚖️</span>
+      <span class="nav-label">Gewicht</span>
+    </button>
+    <button class="nav-btn" data-view="progress">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">Fortschritt</span>
+    </button>
+  </nav>
+
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <!-- Firebase SDK (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <!-- App-Skripte -->
+  <script src="firebase-config.js"></script>
+  <script src="exercises.js"></script>
+  <script src="exercise-categories.js"></script>
+  <script src="body-map.js"></script>
+  <script src="cloud.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
